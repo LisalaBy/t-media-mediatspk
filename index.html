@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDIA TSPK — кинематографическая сцена</title>
+    <!-- Подключаем шрифты: Inter для текста, Playfair для акцентов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --text: #ffffff;
+            --text-light: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --accent: #0047FF;
+            --accent-glow: rgba(0, 71, 255, 0.6);
+            --accent-gradient: linear-gradient(135deg, #0047FF, #7A5AF0, #b04aff);
+            --border: rgba(255,255,255,0.15);
+            --card-bg: rgba(20, 20, 30, 0.8);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        /* КАНВА ДЛЯ 3D ФОНА */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            padding: 0 40px; 
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ХЕДЕР С ПРОЗРАЧНОСТЬЮ */
+        header {
+            position: sticky; top: 0; 
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+        nav { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            height: 90px; 
+        }
+        .logo { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 36px; 
+            font-weight: 800; 
+            background: linear-gradient(135deg, #ffffff, #b0b0ff, #0047FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 30px rgba(0,71,255,0.5);
+        }
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text); 
+            font-weight: 600; 
+            padding: 8px 16px;
+            margin-left: 10px; 
+            font-size: 15px; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            transition: 0.2s;
+            position: relative;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+            border-radius: 30px;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            transition: 0.2s;
+        }
+        .nav-links a:hover::after { width: 80%; }
+        .nav-links a:hover { 
+            color: white; 
+            text-shadow: 0 0 15px var(--accent);
+            background: rgba(255,255,255,0.05);
+        }
+        .nav-links a.active {
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--accent);
+            background: rgba(0,71,255,0.1);
+        }
+
+        /* HERO */
+        .hero { 
+            padding: 120px 0 80px; 
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+        .hero h1 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: clamp(2.5rem, 10vw, 7rem); 
+            line-height: 0.85; 
+            letter-spacing: -2px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 40px rgba(0,71,255,0.6);
+            font-weight: 800;
+        }
+        .hero h1 i {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-style: italic;
+            font-weight: 700;
+        }
+        .hero-flex { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-end; 
+        }
+        .hero-meta { 
+            max-width: 500px; 
+            font-size: 16px; 
+            line-height: 1.6; 
+            color: var(--text-light);
+            font-weight: 400;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        .hero-meta strong { 
+            color: white; 
+            font-weight: 700;
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        /* СТАТИСТИКА */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 5px;
+            filter: drop-shadow(0 0 20px var(--accent-glow));
+        }
+        .stat-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* НОВОСТИ */
+        .news-ticker {
+            background: rgba(20,20,30,0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 20px 30px;
+            margin: -40px 0 60px;
+            border-radius: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+        }
+        .news-label {
+            font-weight: 800;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--accent);
+            letter-spacing: 1.5px;
+            margin-right: 15px;
+            display: inline-block;
+            text-shadow: 0 0 10px var(--accent);
+        }
+        .news-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-light);
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        .news-text i { 
+            color: var(--accent); 
+            margin-right: 5px;
+            filter: drop-shadow(0 0 8px var(--accent));
+        }
+
+        /* СЕТКА УСЛУГ */
+        .modular-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            border-left: 1px solid var(--border);
+            margin-bottom: 60px;
+        }
+        .grid-item { 
+            padding: 50px 40px; 
+            border-right: 1px solid var(--border); 
+            border-bottom: 1px solid var(--border);
+            transition: 0.4s;
+            background: rgba(20,20,30,0.5);
+            backdrop-filter: blur(5px);
+        }
+        .grid-item:hover { 
+            background: rgba(30,30,40,0.9);
+            box-shadow: 0 20px 40px rgba(0,71,255,0.3);
+            z-index: 2;
+            transform: translateY(-5px);
+        }
+        .grid-item h2 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 36px; 
+            margin-bottom: 15px; 
+            font-weight: 800;
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+        .grid-item p { 
+            color: var(--text-light); 
+            margin-bottom: 30px; 
+            font-size: 15px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        .circle-btn {
+            width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center; transition: 0.3s;
+            cursor: pointer;
+            color: white;
+            font-size: 18px;
+        }
+        .grid-item:hover .circle-btn { 
+            background: var(--accent-gradient); 
+            border-color: transparent; 
+            transform: rotate(0deg) scale(1.1);
+            box-shadow: 0 5px 30px var(--accent-glow);
+        }
+
+        /* БЛОК ТСПК */
+        .tspc-feature {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .feature-text h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 0 0 20px rgba(0,71,255,0.4);
+        }
+        .feature-text p {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        .feature-list {
+            list-style: none;
+        }
+        .feature-list li {
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .feature-list li strong {
+            color: white;
+            font-weight: 700;
+        }
+        .feature-list i {
+            color: var(--accent);
+            font-size: 20px;
+            width: 25px;
+            filter: drop-shadow(0 0 12px var(--accent-glow));
+        }
+
+        /* ЦЕННОСТИ КОМАНДЫ - компактно */
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .value-item {
+            text-align: center;
+        }
+        .value-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 24px;
+            margin: 0 auto 15px;
+            transition: 0.3s;
+        }
+        .value-item:hover .value-icon {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+        .value-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: white;
+        }
+        .value-item p {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        /* ПРЕВЬЮ ПРОЕКТОВ - компактно */
+        .preview-projects {
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            margin-bottom: 30px;
+            font-weight: 800;
+            text-shadow: 0 0 20px rgba(0,71,255,0.4);
+        }
+        .projects-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .project-mini-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: 0.3s;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        .project-mini-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(0,71,255,0.2);
+        }
+        .project-mini-year {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .project-mini-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: white;
+        }
+        .project-mini-category {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .view-all-link {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .view-all-link a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.2s;
+        }
+        .view-all-link a:hover {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        /* CTA СЕКЦИЯ */
+        .cta-section {
+            text-align: center;
+            padding: 60px 0;
+            background: linear-gradient(135deg, rgba(0,71,255,0.1) 0%, rgba(122,90,240,0.1) 100%);
+            border-radius: 30px;
+            margin: 40px 0 60px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+        .cta-section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(0,71,255,0.5);
+        }
+        .cta-section p {
+            color: var(--text-light);
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        .cta-button {
+            display: inline-block;
+            padding: 14px 40px;
+            background: var(--accent-gradient);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            box-shadow: 0 0 30px var(--accent-glow);
+            font-size: 14px;
+        }
+        .cta-button:hover {
+            background: transparent;
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0,71,255,0.4);
+        }
+
+        footer { 
+            padding: 80px 0 0; 
+            background: #050505;
+        }
+        .footer-main { 
+            display: grid; 
+            grid-template-columns: 2fr 1fr 1fr 1.5fr; 
+            gap: 40px; 
+            margin-bottom: 60px; 
+        }
+        .footer-main h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: white;
+            font-weight: 700;
+        }
+        .footer-main p {
+            color: var(--text-light);
+            line-height: 1.6;
+            font-weight: 400;
+            font-size: 14px;
+        }
+        .footer-link {
+            color: var(--text-light);
+            text-decoration: none;
+            margin-bottom: 10px;
+            display: inline-block;
+            transition: 0.2s;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .footer-link:hover {
+            color: white;
+            text-shadow: 0 0 10px var(--accent);
+        }
+        
+        /* Subscribe form */
+        .subscribe-form {
+            display: flex;
+            margin-top: 20px;
+        }
+        .subscribe-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05);
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            color: white;
+            border-radius: 8px 0 0 8px;
+            font-size: 14px;
+        }
+        .subscribe-form input::placeholder {
+            color: var(--text-muted);
+        }
+        .subscribe-form button {
+            padding: 0 20px;
+            background: var(--accent-gradient);
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+            border-radius: 0 8px 8px 0;
+            font-size: 16px;
+        }
+        .subscribe-form button:hover {
+            background: transparent;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Нижняя часть футера */
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding: 25px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        .footer-bottom a {
+            color: var(--text-light);
+            text-decoration: none;
+            margin-left: 20px;
+            transition: 0.2s;
+            font-size: 13px;
+        }
+        .footer-bottom a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .values-grid { grid-template-columns: repeat(2, 1fr); }
+            .projects-mini-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-main { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 20px; }
+            .tspc-feature { grid-template-columns: 1fr; }
+            .modular-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .values-grid { grid-template-columns: 1fr; }
+            .projects-mini-grid { grid-template-columns: 1fr; }
+            .footer-main { grid-template-columns: 1fr; }
+            .nav-links a { 
+                margin-left: 5px;
+                padding: 5px 8px;
+                font-size: 12px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .footer-bottom a {
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D КОНТЕЙНЕР ДЛЯ КАМЕРЫ -->
+    <div id="canvas-container"></div>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="index.html" class="logo">MEDIA TSPK</a>
+                <div class="nav-links">
+                    <a href="projects.html">Архив</a>
+                    <a href="team.html">Команда</a>
+                    <a href="join.html" style="color: #0047FF;">Вступить</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1 data-aos="fade-up">Искусство<br><i>видеть</i></h1>
+                <div class="hero-flex" data-aos="fade-up" data-aos-delay="200">
+                    <div class="hero-meta">
+                        <strong>Медиацентр Тольяттинского социально-педагогического колледжа</strong><br>
+                        Кинематографический взгляд на лучший педагогический колледж Самарской области.  
+                        Сложный свет, объёмный звук, бескомпромиссная эстетика.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item" data-aos="fade-up">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">место в мониторинге 2023</div>
+                </div>
+                <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-number">10+</div>
+                    <div class="stat-label">участников "Мастер года"</div>
+                </div>
+                <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">корпуса в Тольятти</div>
+                </div>
+                <div class="stat-item" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-number">1956</div>
+                    <div class="stat-label">год основания</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="news-ticker" data-aos="fade-up">
+                <span class="news-label"><i class="fa-regular fa-newspaper"></i> СВЕЖЕЕ</span>
+                <span class="news-text">
+                    <i class="fa-regular fa-circle-check"></i> Ольга Данько — победитель тура «Мастер года 2026» · 
+                    <i class="fa-regular fa-circle-check"></i> Встреча с Госавтоинспекцией 28.01 · 
+                    <i class="fa-regular fa-circle-check"></i> Приём участников СВО до 15.08.2025
+                </span>
+            </div>
+        </div>
+
+        <div class="modular-grid">
+            <div class="grid-item" data-aos="fade-right">
+                <h2>Photo</h2>
+                <p>Студийный свет, репортажная съёмка, кадры, которые становятся историей.</p>
+                <div class="circle-btn"><i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+            <div class="grid-item" data-aos="fade-right" data-aos-delay="100">
+                <h2>Cinema</h2>
+                <p>Документальные мини-фильмы, клипы, репортажи. Фиксируем эмоции в движении.</p>
+                <div class="circle-btn"><i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+            <div class="grid-item" data-aos="fade-right" data-aos-delay="200">
+                <h2>Design</h2>
+                <p>Айдентика, плакаты, digital. Создаём визуальный мир современного искусства.</p>
+                <div class="circle-btn"><i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="tspc-feature">
+                <div class="feature-text" data-aos="fade-right">
+                    <h3>ТСПК<br>в объективе</h3>
+                    <p>
+                        Тольяттинский социально-педагогический колледж — флагман среднего профобразования.  
+                        Здесь учат не только профессии, но и искусству видеть мир.
+                    </p>
+                </div>
+                <div class="feature-list" data-aos="fade-left">
+                    <li><i class="fa-solid fa-location-dot"></i> <strong>ул. Мурысева, 84</strong> — главный корпус</li>
+                    <li><i class="fa-solid fa-building"></i> <strong>ул. Ленинградская, 28</strong> — второй корпус</li>
+                    <li><i class="fa-solid fa-trophy"></i> <strong>1 место</strong> в мониторинге-2023</li>
+                    <li><i class="fa-solid fa-camera"></i> <strong>Медиацентр MEDIA TSPK</strong> — точка сбора творческих</li>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ценности команды -->
+        <div class="container" id="values">
+            <h2 class="section-title" data-aos="fade-up">Наши <i>ценности</i></h2>
+            <div class="values-grid">
+                <div class="value-item" data-aos="fade-up">
+                    <div class="value-icon"><i class="fa-regular fa-heart"></i></div>
+                    <h3>Творчество</h3>
+                    <p>Экспериментируем и ищем новые формы</p>
+                </div>
+                <div class="value-item" data-aos="fade-up" data-aos-delay="100">
+                    <div class="value-icon"><i class="fa-regular fa-handshake"></i></div>
+                    <h3>Поддержка</h3>
+                    <p>Помогаем друг другу расти</p>
+                </div>
+                <div class="value-item" data-aos="fade-up" data-aos-delay="200">
+                    <div class="value-icon"><i class="fa-regular fa-star"></i></div>
+                    <h3>Качество</h3>
+                    <p>Стремимся к идеалу в каждом кадре</p>
+                </div>
+                <div class="value-item" data-aos="fade-up" data-aos-delay="300">
+                    <div class="value-icon"><i class="fa-regular fa-compass"></i></div>
+                    <h3>Развитие</h3>
+                    <p>Учимся новому и следим за трендами</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Превью проектов -->
+        <div class="container" id="projects">
+            <div class="preview-projects">
+                <h2 class="section-title" data-aos="fade-up">Последние <i>проекты</i></h2>
+                <div class="projects-mini-grid">
+                    <div class="project-mini-card" data-aos="fade-up">
+                        <div class="project-mini-year">2024</div>
+                        <div class="project-mini-title">Fashion Week</div>
+                        <div class="project-mini-category">Фото</div>
+                    </div>
+                    <div class="project-mini-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="project-mini-year">2024</div>
+                        <div class="project-mini-title">Клип: Молодость</div>
+                        <div class="project-mini-category">Видео</div>
+                    </div>
+                    <div class="project-mini-card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="project-mini-year">2023</div>
+                        <div class="project-mini-title">Aftermovie: Бал</div>
+                        <div class="project-mini-category">Видео</div>
+                    </div>
+                </div>
+                <div class="view-all-link">
+                    <a href="projects.html">Все проекты <i class="fa-regular fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Секция "Присоединиться" -->
+        <div class="container" id="join">
+            <div class="cta-section" data-aos="fade-up">
+                <h3>Стань частью <i>команды</i></h3>
+                <p>Ищем фотографов, операторов, дизайнеров и сценаристов</p>
+                <a href="join.html" class="cta-button">Заполнить анкету <i class="fa-regular fa-arrow-right" style="margin-left: 8px;"></i></a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-main">
+                <div>
+                    <h3>MEDIA TSPK</h3>
+                    <p>Медиацентр Тольяттинского социально-педагогического колледжа. Производство визуального контента высшего качества.</p>
+                </div>
+                <div>
+                    <h3>Навигация</h3>
+                    <a href="projects.html" class="footer-link" style="display:block; margin-top:15px;">Проекты</a>
+                    <a href="team.html" class="footer-link" style="display:block;">Команда</a>
+                    <a href="join.html" class="footer-link" style="display:block;">Вступить</a>
+                </div>
+                <div>
+                    <h3>Соцсети</h3>
+                    <a href="#" class="footer-link" style="display:block; margin-top:15px;">Telegram</a>
+                    <a href="#" class="footer-link" style="display:block;">VK</a>
+                    <a href="#" class="footer-link" style="display:block;">YouTube</a>
+                </div>
+                <div>
+                    <h3>Контакты</h3>
+                    <p style="margin-top:15px;">media@tspk.org</p>
+                    <p>Пн-Пт: 10:00 - 18:00</p>
+                </div>
+            </div>
+            
+            <!-- Нижняя часть футера -->
+            <div class="footer-bottom">
+                <div>© 2025 MEDIA TSPK. Все права защищены.</div>
+                <div>
+                    <a href="#">Политика конфиденциальности</a>
+                    <a href="#">Правила использования</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js библиотеки -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true, offset: 100 });
+        
+        // Плавный скролл к якорям
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId.startsWith('#')) {
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+    </script>
+
+    <!-- УЛУЧШЕННАЯ 3D СЦЕНА С РЕАЛИСТИЧНОЙ КАМЕРОЙ -->
+    <script type="module">
+        import * as THREE from 'three';
+
+        // Сцена
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+        scene.fog = new THREE.FogExp2(0x0a0a0a, 0.0015);
+
+        // Камера
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(6, 2.5, 14);
+
+        // Рендерер
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Освещение
+        // Основной свет
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        mainLight.position.set(3, 5, 5);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 1024;
+        mainLight.shadow.mapSize.height = 1024;
+        scene.add(mainLight);
+
+        // Заполняющий свет
+        const fillLight = new THREE.PointLight(0x4466aa, 0.6);
+        fillLight.position.set(-3, 1, 4);
+        scene.add(fillLight);
+
+        // Акцентный синий свет
+        const blueLight = new THREE.PointLight(0x3366ff, 0.8);
+        blueLight.position.set(-2, 2, -2);
+        scene.add(blueLight);
+
+        // Акцентный красный свет
+        const redLight = new THREE.PointLight(0xff4433, 0.4);
+        redLight.position.set(3, 1, 3);
+        scene.add(redLight);
+
+        // Подсветка снизу
+        const bottomLight = new THREE.PointLight(0x224488, 0.5);
+        bottomLight.position.set(0, -2, 2);
+        scene.add(bottomLight);
+
+        // Атмосферные частицы
+        const particlesGeo = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorArray = new Float32Array(particlesCount * 3);
+        
+        for(let i = 0; i < particlesCount; i++) {
+            // Позиции
+            posArray[i*3] = (Math.random() - 0.5) * 40;
+            posArray[i*3+1] = (Math.random() - 0.5) * 25;
+            posArray[i*3+2] = (Math.random() - 0.5) * 40;
+            
+            // Цвета (голубоватые)
+            colorArray[i*3] = 0.4 + Math.random() * 0.6;
+            colorArray[i*3+1] = 0.5 + Math.random() * 0.5;
+            colorArray[i*3+2] = 0.8 + Math.random() * 0.4;
+        }
+        
+        particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeo.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+        
+        const particlesMat = new THREE.PointsMaterial({
+            size: 0.04,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.25,
+            blending: THREE.AdditiveBlending
+        });
+        const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+        scene.add(particlesMesh);
+
+        // Пол с текстурой
+        const planeGeometry = new THREE.CircleGeometry(15, 64);
+        const planeMaterial = new THREE.MeshStandardMaterial({
+            color: 0x111122,
+            emissive: 0x081018,
+            roughness: 0.7,
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0.25
+        });
+        const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+        plane.rotation.x = -Math.PI / 2;
+        plane.position.y = -1.8;
+        plane.receiveShadow = true;
+        scene.add(plane);
+
+        // Вспомогательные линии на полу
+        const gridHelper = new THREE.GridHelper(30, 20, 0x3366ff, 0x224488);
+        gridHelper.position.y = -1.75;
+        gridHelper.material.opacity = 0.15;
+        gridHelper.material.transparent = true;
+        scene.add(gridHelper);
+
+        // --- РЕАЛИСТИЧНАЯ КИНОКАМЕРА ---
+        const cameraGroup = new THREE.Group();
+
+        // Основной корпус (матовый черный)
+        const bodyGeo = new THREE.BoxGeometry(2.4, 1.6, 2.0);
+        const bodyMat = new THREE.MeshStandardMaterial({ 
+            color: 0x181818, 
+            roughness: 0.4, 
+            metalness: 0.3,
+            emissive: 0x000000
+        });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.castShadow = true;
+        body.receiveShadow = true;
+        body.position.y = 0;
+        cameraGroup.add(body);
+
+        // Текстура корпуса (полосы)
+        const gripGeo = new THREE.BoxGeometry(2.5, 0.1, 0.3);
+        const gripMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 });
+        const grip1 = new THREE.Mesh(gripGeo, gripMat);
+        grip1.position.set(0, 0.6, 1.1);
+        grip1.castShadow = true;
+        cameraGroup.add(grip1);
+
+        const grip2 = grip1.clone();
+        grip2.position.set(0, 0.3, 1.1);
+        cameraGroup.add(grip2);
+
+        const grip3 = grip1.clone();
+        grip3.position.set(0, -0.3, 1.1);
+        cameraGroup.add(grip3);
+
+        // Объектив (основной цилиндр)
+        const lensCylinderGeo = new THREE.CylinderGeometry(1.1, 1.1, 1.4, 32);
+        const lensMat = new THREE.MeshStandardMaterial({ 
+            color: 0x222222, 
+            roughness: 0.2, 
+            metalness: 0.8,
+            emissive: 0x111122
+        });
+        const lensCylinder = new THREE.Mesh(lensCylinderGeo, lensMat);
+        lensCylinder.rotation.z = Math.PI / 2;
+        lensCylinder.position.set(1.8, 0, 0);
+        lensCylinder.castShadow = true;
+        lensCylinder.receiveShadow = true;
+        cameraGroup.add(lensCylinder);
+
+        // Внутренняя линза (стекло)
+        const innerLensGeo = new THREE.CylinderGeometry(0.85, 0.85, 1.0, 32);
+        const innerLensMat = new THREE.MeshStandardMaterial({ 
+            color: 0x88aaff, 
+            emissive: 0x224488,
+            roughness: 0.1,
+            metalness: 0.3,
+            transparent: true,
+            opacity: 0.6
+        });
+        const innerLens = new THREE.Mesh(innerLensGeo, innerLensMat);
+        innerLens.rotation.z = Math.PI / 2;
+        innerLens.position.set(2.3, 0, 0);
+        innerLens.castShadow = true;
+        cameraGroup.add(innerLens);
+
+        // Передняя линза (блик)
+        const frontLensGeo = new THREE.SphereGeometry(0.7, 32);
+        const frontLensMat = new THREE.MeshStandardMaterial({ 
+            color: 0xffffff, 
+            emissive: 0x88aaff,
+            roughness: 0.1,
+            metalness: 0.2,
+            transparent: true,
+            opacity: 0.4
+        });
+        const frontLens = new THREE.Mesh(frontLensGeo, frontLensMat);
+        frontLens.position.set(2.6, 0, 0);
+        frontLens.castShadow = true;
+        cameraGroup.add(frontLens);
+
+        // Кольца объектива
+        for (let i = 0; i < 3; i++) {
+            const ringGeo = new THREE.TorusGeometry(1.05, 0.05, 16, 48);
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.3, metalness: 0.7 });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.y = Math.PI / 2;
+            ring.position.set(1.3 + i * 0.4, 0, 0);
+            cameraGroup.add(ring);
+        }
+
+        // Вспышка (сверху)
+        const flashGeo = new THREE.BoxGeometry(0.6, 0.3, 0.5);
+        const flashMat = new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.3 });
+        const flash = new THREE.Mesh(flashGeo, flashMat);
+        flash.position.set(0.3, 1.2, 0.8);
+        flash.castShadow = true;
+        cameraGroup.add(flash);
+
+        // Белая панель вспышки
+        const flashPanelGeo = new THREE.BoxGeometry(0.4, 0.1, 0.3);
+        const flashPanelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x446688 });
+        const flashPanel = new THREE.Mesh(flashPanelGeo, flashPanelMat);
+        flashPanel.position.set(0.3, 1.3, 0.8);
+        cameraGroup.add(flashPanel);
+
+        // Ручка сверху
+        const handleGeo = new THREE.BoxGeometry(1.4, 0.25, 0.4);
+        const handleMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.5 });
+        const handle = new THREE.Mesh(handleGeo, handleMat);
+        handle.position.set(0, 1.2, -0.2);
+        handle.castShadow = true;
+        cameraGroup.add(handle);
+
+        // Ручка сбоку
+        const sideHandleGeo = new THREE.BoxGeometry(0.3, 0.8, 0.4);
+        const sideHandleMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.4 });
+        const sideHandle = new THREE.Mesh(sideHandleGeo, sideHandleMat);
+        sideHandle.position.set(-1.0, -0.2, 1.2);
+        sideHandle.castShadow = true;
+        cameraGroup.add(sideHandle);
+
+        // Кнопки и регуляторы
+        const buttonGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.1, 12);
+        
+        // Красная кнопка записи
+        const recButtonMat = new THREE.MeshStandardMaterial({ color: 0xff3333, emissive: 0x330000 });
+        const recButton = new THREE.Mesh(buttonGeo, recButtonMat);
+        recButton.rotation.x = Math.PI / 2;
+        recButton.position.set(-0.8, 0.7, 1.2);
+        cameraGroup.add(recButton);
+
+        // Синяя кнопка
+        const blueButtonMat = new THREE.MeshStandardMaterial({ color: 0x3366ff });
+        const blueButton = new THREE.Mesh(buttonGeo, blueButtonMat);
+        blueButton.rotation.x = Math.PI / 2;
+        blueButton.position.set(-0.4, 0.7, 1.2);
+        cameraGroup.add(blueButton);
+
+        // Черные кнопки
+        for (let i = 0; i < 3; i++) {
+            const blackButton = new THREE.Mesh(buttonGeo, new THREE.MeshStandardMaterial({ color: 0x222222 }));
+            blackButton.rotation.x = Math.PI / 2;
+            blackButton.position.set(-0.6 + i * 0.5, 0.4, 1.2);
+            cameraGroup.add(blackButton);
+        }
+
+        // Регуляторы (колесики)
+        const dialGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.1, 16);
+        const dialMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.3, metalness: 0.5 });
+        
+        for (let i = 0; i < 4; i++) {
+            const dial = new THREE.Mesh(dialGeo, dialMat);
+            dial.rotation.x = Math.PI / 2;
+            dial.position.set(-1.2 + i * 0.5, -0.3, 1.2);
+            cameraGroup.add(dial);
+        }
+
+        // LCD экран сзади
+        const screenGeo = new THREE.BoxGeometry(1.2, 0.8, 0.1);
+        const screenMat = new THREE.MeshStandardMaterial({ color: 0x111122, emissive: 0x112233 });
+        const screen = new THREE.Mesh(screenGeo, screenMat);
+        screen.position.set(-1.3, 0.1, 0.6);
+        screen.castShadow = true;
+        cameraGroup.add(screen);
+
+        // Рамка экрана
+        const screenFrameGeo = new THREE.BoxGeometry(1.3, 0.9, 0.05);
+        const screenFrameMat = new THREE.MeshStandardMaterial({ color: 0x666666 });
+        const screenFrame = new THREE.Mesh(screenFrameGeo, screenFrameMat);
+        screenFrame.position.set(-1.3, 0.1, 0.55);
+        cameraGroup.add(screenFrame);
+
+        // Штативное гнездо снизу
+        const mountGeo = new THREE.CylinderGeometry(0.25, 0.3, 0.3, 8);
+        const mountMat = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.8, roughness: 0.2 });
+        const mount = new THREE.Mesh(mountGeo, mountMat);
+        mount.position.set(0, -0.9, 0.2);
+        mount.castShadow = true;
+        cameraGroup.add(mount);
+
+        cameraGroup.position.set(-2, 1.5, -1);
+        scene.add(cameraGroup);
+
+        // Парящие элементы для атмосферы
+        const glowSphereGeo = new THREE.SphereGeometry(0.4, 16);
+        const glowSphereMat = new THREE.MeshStandardMaterial({ color: 0x4466ff, emissive: 0x224488, transparent: true, opacity: 0.4 });
+        const glowSphere1 = new THREE.Mesh(glowSphereGeo, glowSphereMat);
+        glowSphere1.position.set(1, 2.5, 2);
+        scene.add(glowSphere1);
+
+        const glowSphere2 = glowSphere1.clone();
+        glowSphere2.material = glowSphereMat.clone();
+        glowSphere2.material.color.setHex(0xff44aa);
+        glowSphere2.material.emissive.setHex(0x331122);
+        glowSphere2.position.set(-2, 3, -2);
+        scene.add(glowSphere2);
+
+        // Анимация
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = performance.now() / 1000;
+
+            // Плавное вращение камеры
+            cameraGroup.rotation.y += 0.002;
+            cameraGroup.rotation.x = Math.sin(time * 0.2) * 0.05;
+            cameraGroup.rotation.z = Math.sin(time * 0.3) * 0.03;
+
+            // Движение парящих сфер
+            glowSphere1.position.y = 2.5 + Math.sin(time * 1.5) * 0.5;
+            glowSphere1.position.x = 1 + Math.cos(time * 1.2) * 0.8;
+            
+            glowSphere2.position.y = 3 + Math.sin(time * 1.8) * 0.6;
+            glowSphere2.position.x = -2 + Math.cos(time * 1.4) * 1;
+
+            // Мерцание света
+            blueLight.intensity = 0.8 + Math.sin(time * 3) * 0.2;
+            redLight.intensity = 0.4 + Math.sin(time * 2.5) * 0.15;
+
+            // Вращение частиц
+            particlesMesh.rotation.y += 0.0001;
+            particlesMesh.rotation.x += 0.00005;
+
+            // Камера смотрит на объект
+            camera.lookAt(cameraGroup.position.x, cameraGroup.position.y + 0.5, cameraGroup.position.z);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
